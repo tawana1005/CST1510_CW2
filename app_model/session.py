@@ -33,6 +33,10 @@ def require_login():    #
         st.stop()
     # I added a function to also show the role, so that the user can see what they are allowed to do
     st.sidebar.write(f"Logged in as **{st.session_state['username']}** ({st.session_state['role']})")
+    # log out button on every protcteed page for improved user interaction
+    if st.sidebar.button("Log out", key="sidebar_logout"):  # key makes this button unique
+        log_out()  
+        st.rerun()  
 
 
 def require_role(required_role):
