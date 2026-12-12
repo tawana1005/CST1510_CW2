@@ -20,25 +20,65 @@ except Exception:          # the records table does not exist yet
     st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-# search
 left, right = st.columns([1, 2])
 search_column = left.selectbox("Search in column", get_columns(conn))
 search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
 
-# filter the stars
+# filtering by programming language
+languages = sorted(df["language"].dropna().unique())
+
+selected_language = st.selectbox(
+    "Filter by programming language",
+    ["All"] + languages
+)
+
+if selected_language != "All":
+    df = df[df["language"] == selected_language]
+
 if len(df) > 1:     # skips the slider if bbelo 2 because it needs 2 ros to have a range
-    low = int(df["stars"].min())    # smallest star count among the rows shown
-    high = int(df["stars"].max())   # largest star count among the rows shown
-    if low < high:  # the to ends must differ, slider crashes if both ends are equal
+    low = int(df["stars"].min())  
+    high = int(df["stars"].max())  
+    if low < high:  # the to ends must differ otherise slider crashes if both ends are equal
         chosen = st.slider("Stars range", low, high, (low, high))   # chosen is the pair of values chosen by user
         df = df[df["stars"].between(chosen[0], chosen[1])]  # keep only rows with stars inside the rannge
 
-# sort
 sort_column = st.selectbox("Sort by", df.columns)
 largest_first = st.checkbox("Largest first", value=True)
 df = df.sort_values(sort_column, ascending=not largest_first)
+
+st.subheader("Quick Overview")
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric("Total Repositories", len(df))
+with col2:
+    st.metric("Total Stars", f"{df['stars'].sum():,}")
+with col3:
+    st.metric("Total Forks", f"{df['fork_count'].sum():,}")
+
+# Adding repository visualisation
+st.subheader("Repository Insights")
+col1, col2 = st.columns(2)
+
+with col1:
+    st.write("Programming Language Distribution")
+    language_counts = (
+        df["language"]
+        .fillna("Unknown")
+        .value_counts()
+    )
+    st.bar_chart(language_counts)
+
+with col2:
+    st.write("Top 10 Repositories by Stars")
+    top_repositories = (
+        df.nlargest(10, "stars")
+        .sort_values("stars")
+        .set_index("full_name")[["stars"]]
+    )
+    st.bar_chart(top_repositories, horizontal=True)
 
 st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
 st.dataframe(df, hide_index=True)

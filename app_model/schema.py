@@ -18,7 +18,8 @@ def create_user_table(conn):
             failed_attempts INTEGER NOT NULL DEFAULT 0,
             locked_until TEXT,
             security_question TEXT,
-            security_answer_hash TEXT
+            security_answer_hash TEXT,
+            profile_picture BLOB
             )
     """)
 
@@ -52,5 +53,9 @@ def create_user_table(conn):
             "ALTER TABLE users ADD COLUMN security_answer_hash TEXT"
         )
 
-    # Saving all the changes made to the database 
+    if "profile_picture" not in columns:
+        cur.execute(
+            "ALTER TABLE users ADD COLUMN profile_picture BLOB"
+        )
+        
     conn.commit()

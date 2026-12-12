@@ -293,3 +293,23 @@ def migrate_users_file(conn, path):
                 add_user(conn, name, password_hash)
                 added += 1
     return added
+
+def update_profile_picture(conn, username, image_data):
+    """Save a user's profile picture."""
+    cur = conn.cursor()
+    cur.execute(
+        "UPDATE users SET profile_picture = ? WHERE username = ?",
+        (image_data, username)
+    )
+    conn.commit()
+
+
+def get_profile_picture(conn, username):
+    """Retrieve a user's profile picture."""
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT profile_picture FROM users WHERE username = ?",
+        (username,)
+    )
+    result = cur.fetchone()
+    return result[0] if result else None
