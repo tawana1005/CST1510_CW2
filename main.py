@@ -36,20 +36,6 @@ if not st.session_state["logged_in"]:
 conn = connect_database()
 create_user_table(conn)
 
-# creation of the first administrator
-if "INITIAL_ADMIN_PASSWORD" in st.secrets:
-    admin_username = "tawana_admin"
-
-    if get_user(conn, admin_username) is None:
-        add_user(
-            conn,
-            admin_username,
-            generate_hash(st.secrets["INITIAL_ADMIN_PASSWORD"]),
-            "What is your administrator recovery answer?",
-            generate_hash(st.secrets["INITIAL_ADMIN_SECURITY_ANSWER"].strip().lower()),
-            role="admin"
-        )
-
 records_table = conn.execute(
     "SELECT name FROM sqlite_master WHERE type='table' AND name='records'"
 ).fetchone()
