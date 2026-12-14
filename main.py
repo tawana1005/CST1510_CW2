@@ -11,7 +11,7 @@ from pathlib import Path
 from app_model.db import connect_database
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
-from app_model.users import get_user, login_user, register_user, get_security_question, verify_security_answer, reset_password, get_profile_picture
+from app_model.users import get_user, login_user, register_user, get_security_question, verify_security_answer, reset_password, get_profile_picture, add_user, generate_hash
 from app_model.records import load_csv
 
 st.set_page_config(page_title="CST1510 Data App", layout="wide")
@@ -35,6 +35,20 @@ if not st.session_state["logged_in"]:
 
 conn = connect_database()
 create_user_table(conn)
+
+# creation of the first administrator
+if "INITIAL_ADMIN_PASSWORD" in st.secrets:
+    admin_username = "tawana_admin"
+
+    if get_user(conn, admin_username) is None:
+        add_user(
+            conn,
+            admin_username,
+            generate_hash(st.secrets["INITIAL_ADMIN_PASSWORD"]),
+            "What is your administrator recovery answer?",
+            generate_hash(st.secrets["INITIAL_ADMIN_SECURITY_ANSWER"].strip().lower()),
+            role="admin"
+        )
 
 records_table = conn.execute(
     "SELECT name FROM sqlite_master WHERE type='table' AND name='records'"
