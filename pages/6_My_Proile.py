@@ -5,8 +5,10 @@ import streamlit as st
 from app_model.session import require_login
 from app_model.db import connect_database
 from app_model.users import get_profile_picture, update_profile_picture
+from app_model.ui import floating_ai_button
 
 require_login()
+floating_ai_button()
 
 username = st.session_state["username"]
 role = st.session_state.get("role", "user")

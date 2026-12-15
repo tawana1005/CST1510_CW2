@@ -13,8 +13,9 @@ from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user, get_security_question, verify_security_answer, reset_password, get_profile_picture, add_user, generate_hash
 from app_model.records import load_csv
+from app_model.ui import floating_ai_button
 
-st.set_page_config(page_title="CST1510 Data App", layout="wide")
+st.set_page_config(page_title="CST1510 - Data and AI App, Intelligence Workspace", layout="wide")
 
 css_path = Path(".streamlit/style.css") # to locate the css file containing my app's custom styling
 with open(css_path) as f:   # open css file and read its stytling instructions
@@ -48,7 +49,7 @@ if records_table is None:
     else:
         st.error("Repository dataset not found.")
 
-st.title("CST1510 Data App")
+st.title("CST1510 - Data and AI App, Intelligence Workspace")
 
 if st.session_state["logged_in"]:
 
@@ -82,33 +83,68 @@ if st.session_state["logged_in"]:
         st.write(username)
 
 
-    st.subheader(f"Welcome back, {st.session_state['username']}.")  # a short welcome back message for the user
-    st.write("Monitor, explore and manage your GitHub repository data") # a short explanation of what the application does
-    st.write("Select an option below:")
+    # Welcome section on main page
+    st.markdown(
+        """
+        <div class="home-hero">
+            <p class="eyebrow">GITHUB REPOSITORY INTELLIGENCE</p>
+            <h2>Your intelligence workspace.</h2>
+            <p>
+                Explore repositories, analyse community engagement
+                and discover insights through AI-powered assistance.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
-    # creating buttons so that  user can simply click on the name of where they want to go 
-    col1, col2, col3 = st.columns(3)    # creating three columns to navigate the three pages
+    st.caption(f"Welcome back, {username}.")
+    st.subheader("Explore the workspace")
 
-# Data 
+    # Navigation cards
+    col1, col2, col3 = st.columns(3, gap="medium")
+
     with col1:
         with st.container(border=True):
-            st.subheader("Data")
-            st.write("Explore and search GitHub repository records.")
-            st.page_link("pages/1_Data.py", label="Open Data")
+            st.markdown(
+                '<div class="home-card-title"> Data Explorer</div>',
+                unsafe_allow_html=True
+            )
+            st.markdown(
+                '<div class="home-card-description">'
+                'Search repositories, filter programming languages and explore repository records.'
+                '</div>',
+                unsafe_allow_html=True
+            )
+            st.page_link("pages/1_Data.py", label="Explore Data")
 
-# Dashboard
     with col2:
         with st.container(border=True):
-            st.subheader("Dashboard")
-            st.write("View charts and analyse repository information.")
-            st.page_link("pages/2_Dashboard.py", label="Open Dashboard")
+            st.markdown(
+                '<div class="home-card-title">Intelligence Dashboard</div>',
+                unsafe_allow_html=True
+            )
+            st.markdown(
+                '<div class="home-card-description">'
+                'Analyse repository by popularity, stars, forks and programming language.'
+                '</div>',
+                unsafe_allow_html=True
+            )
+            st.page_link("pages/2_Dashboard.py", label="View Dashboard")
 
-# Manage
     with col3:
         with st.container(border=True):
-            st.subheader("Manage")
-            st.write("Add, edit and delete repository records.")
-            st.page_link("pages/3_Manage.py", label="Manage Data")
+            st.markdown(
+                '<div class="home-card-title">Data Management</div>',
+                unsafe_allow_html=True
+            )
+            st.markdown(
+                '<div class="home-card-description">'
+                'Manage repository records and maintain your workspace data.'
+                '</div>',
+                unsafe_allow_html=True
+            )
+            st.page_link("pages/3_Manage.py", label="Manage Records")
 
     if st.button("Log out"):    # if the current user wants to log out
         log_out()
@@ -269,4 +305,5 @@ else:
                 else:
                     st.warning("Username changed. Please verify your identity again.")
 
+floating_ai_button()
 conn.close()

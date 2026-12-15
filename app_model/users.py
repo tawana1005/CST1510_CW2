@@ -13,9 +13,6 @@ import bcrypt
 from datetime import datetime, timedelta, timezone
 
 
-
-# ---- passwords (Week 9) -----------------------------------------------------
-
 def generate_hash(password):
     """Turn a password into a bcrypt hash (returned as text)."""
     byte_password = password.encode("utf-8")
@@ -29,11 +26,9 @@ def is_valid_hash(password, hashed):
     return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
 
 
-# ---- SQL: create, read, update, delete -------------------------------------
 
 def add_user(conn, username, password_hash, security_question, security_answer_hash, role="user"):
     """Insert a new user with their password recovery details."""   # added security details
-    # Create a cursor to execute the database command
     cur = conn.cursor()
     # Save the user's account and password recovery information
     cur.execute(
@@ -63,7 +58,7 @@ def get_user(conn, username):
     return cur.fetchone()
 
 def get_security_question(conn, username):
-    """Retrieve the security question for a username."""
+    """Retrieve the security question for a username"""
     cur = conn.cursor()
     # Retrieve the question associated with the supplied username
     cur.execute(
@@ -77,7 +72,6 @@ def get_security_question(conn, username):
 
 def verify_security_answer(conn, username, answer):
     """Check whether the supplied security answer is correct."""
-    # Create a cursor to retrieve the stored answer hash
     cur = conn.cursor()
     # Retrieve the hashed security answer for this account
     cur.execute(
@@ -99,22 +93,18 @@ def reset_password(conn, username, new_password):
         # Enforce the minimum password length
     if len(new_password) < 8:
         return False
-    # Require an uppercase letter
     if not any(char.isupper() for char in new_password):
         return False
-    # Require a lowercase letter
     if not any(char.islower() for char in new_password):
         return False
-    # Require a number
     if not any(char.isdigit() for char in new_password):
         return False
     # Require a special character
     if not any(not char.isalnum() for char in new_password):
         return False
-    
-    # Create a new hash for the replacement password
+
     new_password_hash = generate_hash(new_password)
-    # Update the stored password hash and clear any lockout
+    # Update the stored password hash
     cur = conn.cursor()
     cur.execute(
         """UPDATE users
@@ -147,28 +137,20 @@ def delete_user(conn, username):
     cur.execute("DELETE FROM users WHERE username = ?", (username,))
     conn.commit()
 
-
-# ---- register and log in (Week 9, now using the database) --------------------
-
 # Register a user with their password recovery details
 def register_user(conn, username, password, security_question, security_answer):
     """Add a new user. Returns (True or False, a message)."""
     username = username.strip()
     if username == "":
         return False, "Username cannot be empty."
-    # Check that the password has at least 8 characters
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
-    # Require at least one uppercase letter
     if not any(char.isupper() for char in password):
         return False, "Password must contain an uppercase letter."
-    # Require at least one lowercase letter
     if not any(char.islower() for char in password):
         return False, "Password must contain a lowercase letter."
-    # Require at least one number
     if not any(char.isdigit() for char in password):
         return False, "Password must contain a number."
-    # Require at least one special character
     if not any(not char.isalnum() for char in password):
         return False, "Password must contain a special character."
     # to make sure that the user has selected a security question for passord recovery
@@ -190,15 +172,13 @@ def register_user(conn, username, password, security_question, security_answer):
             security_question,
             answer_hash
         )
-    except sqlite3.IntegrityError:          # the UNIQUE rule on username
+    except sqlite3.IntegrityError:          # the unique rule on username
         return False, "That username is already taken."
     return True, "Registered. You can log in now."
 
 
-
 def login_user(conn, username, password):
     """Check login details and enforce a 10-minute account lockout."""
-
     # Finding the account using the supplied username
     user = get_user(conn, username.strip())
 
@@ -210,10 +190,8 @@ def login_user(conn, username, password):
     failed_attempts = user[4]   # retrieve user's failed login count
     locked_until = user[5]
 
-    # Get the current time using UTC
     now = datetime.now(timezone.utc)
 
-    # Check whether this account currently has an active lockout
     if locked_until is not None:
         unlock_time = datetime.fromisoformat(locked_until)
 
@@ -249,7 +227,7 @@ def login_user(conn, username, password):
 
         return True, "Welcome back!"
 
-    # Incorrect password must increase the failed-attempt counter to ensure attempts do not exceed the maximum of 3
+    # Incorrect password must increase the failed attempt counter to ensure attempts do not exceed the maximum of 3
     failed_attempts += 1
 
     cur = conn.cursor()
@@ -278,7 +256,6 @@ def login_user(conn, username, password):
     attempts_left = 3 - failed_attempts
 
     return False, f"Wrong username or password. {attempts_left} attempt(s) remaining."
-
 
 
 def migrate_users_file(conn, path):

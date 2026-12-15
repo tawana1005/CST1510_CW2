@@ -1,7 +1,21 @@
 h1 {
+    color: #382B24;
+    background-color: transparent;
+    font-size: clamp(2rem, 3vw, 2.7rem);
+    font-weight: 750;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+}
+
+h2 {
     color: #655044;
-    background-color: #F2EDE5;
-    font-size: medium;
+    font-weight: 700;
+}
+
+h3 {
+    color: #655044;
+    font-weight: 650;
 }
 
 /* Style the sidebar background */
@@ -87,4 +101,126 @@ h1 {
     font-weight: 600;
     line-height: 1.4;
     margin-top: 8px;
+}
+
+/* Main application background */
+.stApp {
+    background-color: #F7F4EF;
+}
+
+/* Improve content spacing */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1450px;
+}
+
+/* KPI metric cards */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E6DDD2;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 3px 10px rgba(56, 43, 36, 0.05);
+}
+
+/* Metric labels */
+[data-testid="stMetricLabel"] {
+    color: #78675B;
+    font-weight: 600;
+}
+
+/* Metric values */
+[data-testid="stMetricValue"] {
+    color: #382B24;
+    font-weight: 750;
+}
+
+/* General buttons */
+.stButton > button {
+    border-radius: 9px;
+    border: 1px solid #655044;
+    transition: all 0.2s ease;
+}
+
+/* Button hover effect */
+.stButton > button:hover {
+    background-color: #655044;
+    color: #FFFFFF;
+    border-color: #655044;
+}
+
+/* Form buttons */
+[data-testid="stFormSubmitButton"] button {
+    background-color: #655044;
+    color: #F2EDE5;
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+/* Data tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #E6DDD2;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Tabs */
+button[data-baseweb="tab"] {
+    font-weight: 600;
+    color: #655044;
+}
+
+/* the input fields */
+[data-baseweb="input"],
+[data-baseweb="select"] {
+    border-radius: 9px;
+}
+
+/* Home page welcome */
+.home-hero {
+    background: linear-gradient(120deg, #382B24, #655044);
+    color: #F2EDE5;
+    padding: 38px 40px;
+    border-radius: 18px;
+    margin: 15px 0 28px 0;
+    box-shadow: 0 6px 18px rgba(56, 43, 36, 0.12);
+}
+
+.home-hero .eyebrow {
+    color: #D4C1A9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.home-hero h2 {
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.home-hero p {
+    color: #F2EDE5;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* Home page navigation cards */
+.home-card-title {
+    color: #382B24;
+    font-size: 21px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.home-card-description {
+    color: #78675B;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 44px;
 }

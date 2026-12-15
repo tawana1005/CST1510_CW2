@@ -7,9 +7,12 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import count_records, get_all_records, get_columns, search_records
 from app_model.session import require_login
+from app_model.ui import app_styles, floating_ai_button
 
 st.set_page_config(page_title="Data", layout="wide")
+app_styles()
 require_login()
+floating_ai_button()
 
 st.title("Data")
 conn = connect_database()
@@ -44,9 +47,42 @@ if len(df) > 1:     # skips the slider if bbelo 2 because it needs 2 ros to have
         chosen = st.slider("Stars range", low, high, (low, high))   # chosen is the pair of values chosen by user
         df = df[df["stars"].between(chosen[0], chosen[1])]  # keep only rows with stars inside the rannge
 
-sort_column = st.selectbox("Sort by", df.columns)
+# Filter repositories by fork count
+if len(df) > 1:
+    fork_values = df["fork_count"].fillna(0)
+    low_forks = int(fork_values.min())
+    high_forks = int(fork_values.max())
+
+    if low_forks < high_forks:
+        selected_forks = st.slider(
+            "Forks range",
+            low_forks,
+            high_forks,
+            (low_forks, high_forks)
+        )
+        df = df[
+            df["fork_count"].fillna(0).between(
+                selected_forks[0],
+                selected_forks[1]
+            )
+        ]
+
+sort_options = [
+    column for column in df.columns
+    if column != "row_id"
+]
+# Making stars to be the default sorting column
+default_sort = sort_options.index("stars")
+sort_column = st.selectbox(
+    "Sort by",
+    sort_options,
+    index=default_sort
+)
 largest_first = st.checkbox("Largest first", value=True)
-df = df.sort_values(sort_column, ascending=not largest_first)
+df = df.sort_values(
+    sort_column,
+    ascending=not largest_first
+)
 
 st.subheader("Quick Overview")
 col1, col2, col3 = st.columns(3)

@@ -8,9 +8,11 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_role
+from app_model.ui import floating_ai_button
 
 st.set_page_config(page_title="Manage", layout="wide")
 require_role("admin")   # i want only admins to be able to manage the data
+floating_ai_button()
 
 st.title("Manage the data")
 conn = connect_database()
@@ -36,7 +38,7 @@ with add_tab:
         if st.form_submit_button("Add row"):    # user presses the button
             new_name = str(values["full_name"]).strip() # name typed by user ith spaces at the ends removed
             if new_name == "":  # user did not type anything
-                st.error(f"full_name can not be empty.")    # can not proceed if full name is not entered so nothing is saved
+                st.error(f"full_name can not be empty.")    
             elif new_name in df["full_name"].values:    # perhaps the user enters a full_name that is already in the table
                 st.error(f"A row with full_name '{new_name}' already exists.")  # disallow a duplicate and notify user if ro is already available
             else:   # both checks ae good sp user can proceed to create
@@ -65,14 +67,14 @@ with delete_tab:  # the "Delete a row" tab, making sure that only the intended r
     if match.empty:  # no row has this id
         st.warning("No row has that id.")  # tell the user now, before they try to delete
     else:  # if the row exists
-        st.write("You are about to delete this row:")  # warning text shown to the user
+        st.write("You are about to delete this row:")  
         st.dataframe(match, hide_index=True)  # show the full row so the user can check it
         name = match.iloc[0]["full_name"]  # the full_name of that row, used in the messages below
         sure = st.checkbox(f"Yes, I am sure I want to delete row {int(delete_id)} ({name}) for good")  # confirmation names the row
         if st.button("Delete row", disabled=not sure):  # button stays grey until the box is ticked
             if delete_record(conn, int(delete_id)):  
-                st.success(f"Deleted row {int(delete_id)} ({name}).")  # success message names the row
+                st.success(f"Deleted row {int(delete_id)} ({name}).")  
             else:
-                st.error("Nothing was deleted.")  #in the event that the row vanished in between
+                st.error("Nothing was deleted.") 
 
 conn.close()
