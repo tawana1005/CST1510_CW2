@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
 
-[Live App](https://your-app.streamlit.app)(https://cst1510cw2-data-intelligence-app.streamlit.app) · [Demo Video](https://link-to-video) · [Report a Bug](https://github.com/your-username/your-repo/issues)
+[Live App](https://cst1510cw2-data-intelligence-app.streamlit.app) · [Demo Video](https://youtu.be/oN2O-9Aqob0) · [Report a Bug](https://github.com/tawana1005/issues)
 
 <img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
 
@@ -140,8 +140,6 @@ To deploy on **Streamlit Community Cloud**:
 2. Create a new app at [share.streamlit.io](https://share.streamlit.io) and select `main.py`.
 3. Paste the contents of `secrets.toml` under *Settings → Secrets*.
 
-*If you do not deploy, delete this section and the Live App link above.*
-
 ## Author
 
 **Tawananyasha D. Kasipo** · Student ID M01129538· [GitHub](https://github.com/tawana1005)
@@ -152,4 +150,4 @@ Built for **CST1510**, Middlesex University.
 - **Data:** *The repository information was obbtained from API (https://api.github.com/orgs/python/repos)*
 - **Libraries:** [Streamlit](https://docs.streamlit.io/), [bcrypt](https://pypi.org/project/bcrypt/), [pandas](https://pandas.pydata.org/), [pytest](https://docs.pytest.org/en/stable/), [Requests](https://docs.python-requests.org/en/latest/index.html), [OpenAI](https://pypi.org/project/openai/)
 - **AI Assistant** The AI assistant uses Groq API
-- **Generative AI:** *Chatgpt and Claude AI were used as tools to help to explain and understand programming concepts, help to debug the code and to aide step by step code development. Also used to make a task checklist or itinerary to assist with scheduled and on time consistent code building*
+- **Generative AI:** *Chatgpt and Claude AI were used as tools to help to explain and understand programming concepts, help to debug the code and to aide step by step code development. Also used to make a task checklist or itinerary to assist with scheduled and on time consistent code building, i also used AI tool to plan and effectivly carry out the video demonstration*
