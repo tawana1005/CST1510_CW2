@@ -74,3 +74,31 @@ def delete_record(conn, row_id):
     cur.execute(f"DELETE FROM {TABLE} WHERE rowid = ?", (row_id,))
     conn.commit()
     return cur.rowcount
+
+
+class RepositoryManager:
+    """Manage repository records using a database connection."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def get_all(self):
+        return get_all_records(self.conn)
+
+    def get_columns(self):
+        return get_columns(self.conn)
+
+    def count(self):
+        return count_records(self.conn)
+
+    def search(self, column, text):
+        return search_records(self.conn, column, text)
+
+    def add(self, values):
+        return add_record(self.conn, values)
+
+    def update(self, row_id, column, value):
+        return update_record(self.conn, row_id, column, value)
+
+    def delete(self, row_id):
+        return delete_record(self.conn, row_id)

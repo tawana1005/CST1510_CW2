@@ -5,7 +5,7 @@ pages/1_Data.py - Week 11: look at the data, search it and sort it.
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import count_records, get_all_records, get_columns, search_records
+from app_model.records import RepositoryManager
 from app_model.session import require_login
 from app_model.ui import app_styles, floating_ai_button
 
@@ -16,18 +16,19 @@ floating_ai_button()
 
 st.title("Data")
 conn = connect_database()
+records = RepositoryManager(conn)
 
 try:
-    df = get_all_records(conn)
+    df = records.get_all()
 except Exception:          # the records table does not exist yet
     st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
 
 left, right = st.columns([1, 2])
-search_column = left.selectbox("Search in column", get_columns(conn))
+search_column = left.selectbox("Search in column", records.get_columns())
 search_text = right.text_input("Contains")
 if search_text:
-    df = search_records(conn, search_column, search_text)
+    df = records.search(search_column, search_text)
 
 # filtering by programming language
 languages = sorted(df["language"].dropna().unique())
@@ -116,6 +117,6 @@ with col2:
     )
     st.bar_chart(top_repositories, horizontal=True)
 
-st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
+st.caption(f"Showing {len(df)} of {records.count()} rows")
 st.dataframe(df, hide_index=True)
 conn.close()

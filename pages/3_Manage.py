@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
+from app_model.records import RepositoryManager
 from app_model.session import require_role
 from app_model.ui import floating_ai_button
 
@@ -16,13 +16,14 @@ floating_ai_button()
 
 st.title("Manage the data")
 conn = connect_database()
+records = RepositoryManager(conn)
 
-df = get_all_records(conn)
+df = records.get_all()
 if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-columns = get_columns(conn)
+columns = records.get_columns()
 is_number = {c: pd.api.types.is_numeric_dtype(df[c]) for c in columns}
 
 add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
@@ -43,7 +44,7 @@ with add_tab:
                 st.error(f"A row with full_name '{new_name}' already exists.")  # disallow a duplicate and notify user if ro is already available
             else:   # both checks ae good sp user can proceed to create
                 values["full_name"] = new_name
-                add_record(conn, values)
+                records.add(values)
                 st.success("Row added.")
 
 with edit_tab:
@@ -54,7 +55,7 @@ with edit_tab:
     else:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
-        if update_record(conn, int(row_id), column, new_value):
+        if records.update(int(row_id), column, new_value):
             st.success("Updated.")
         else:
             st.error("No row has that id.")
@@ -72,7 +73,7 @@ with delete_tab:  # the "Delete a row" tab, making sure that only the intended r
         name = match.iloc[0]["full_name"]  # the full_name of that row, used in the messages below
         sure = st.checkbox(f"Yes, I am sure I want to delete row {int(delete_id)} ({name}) for good")  # confirmation names the row
         if st.button("Delete row", disabled=not sure):  # button stays grey until the box is ticked
-            if delete_record(conn, int(delete_id)):  
+            if records.delete(int(delete_id)):  
                 st.success(f"Deleted row {int(delete_id)} ({name}).")  
             else:
                 st.error("Nothing was deleted.") 
